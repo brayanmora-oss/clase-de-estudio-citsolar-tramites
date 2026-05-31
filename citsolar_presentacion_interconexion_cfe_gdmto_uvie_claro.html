@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITSOLAR Academia | Caso Interconexión CFE GDMTO con UVIE</title>
+  <style>
+    :root{
+      --red:#d81920;
+      --red-dark:#8d1015;
+      --gold:#ffc629;
+      --gold-2:#f7b500;
+      --ink:#0f1629;
+      --text:#202635;
+      --muted:#657083;
+      --paper:#ffffff;
+      --warm:#fff8e6;
+      --soft:#fafaf7;
+      --soft-red:#fff1f2;
+      --line:rgba(15,22,41,.09);
+      --shadow:0 18px 46px rgba(15,22,41,.08);
+      --shadow-strong:0 28px 80px rgba(15,22,41,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;height:100%;overflow:hidden;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 4%, rgba(255,198,41,.20), transparent 28%),
+        radial-gradient(circle at 90% 10%, rgba(216,25,32,.14), transparent 30%),
+        linear-gradient(180deg,#fffdf7 0%,#fafaf7 54%,#fff8ec 100%);
+      color:var(--text);
+    }
+    body:before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;
+      background-image:
+        linear-gradient(90deg, rgba(15,22,41,.7) 1px, transparent 1px),
+        linear-gradient(rgba(15,22,41,.7) 1px, transparent 1px);
+      background-size:46px 46px;
+      mask-image:radial-gradient(circle at top, black, transparent 72%);
+    }
+    body:after{
+      content:"";position:fixed;inset:auto -10% -18% -10%;height:42vh;pointer-events:none;z-index:0;
+      background:linear-gradient(105deg, rgba(255,198,41,0), rgba(255,198,41,.14) 46%, rgba(216,25,32,0));
+      transform:skewY(-6deg);
+    }
+    button{font-family:inherit}
+    .topbar{
+      position:fixed; top:0; left:0; right:0; z-index:50;
+      background:rgba(255,255,255,.88);
+      backdrop-filter: blur(18px);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar-inner{
+      max-width:none; margin:0 auto; padding:12px clamp(18px,3vw,38px);
+      display:flex; align-items:center; justify-content:space-between; gap:18px;
+    }
+    .brand{display:flex; align-items:center; gap:12px; border:0; background:transparent; color:var(--ink); cursor:pointer; text-align:left}
+    .brand-icon{
+      width:42px;height:42px;border-radius:14px;
+      background:linear-gradient(135deg,var(--gold),var(--red));
+      color:#fff;
+      display:grid;place-items:center;
+      box-shadow:0 12px 28px rgba(216,25,32,.16);
+      font-weight:900;
+    }
+    .brand-kicker{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--ink);line-height:1.1}
+    .brand-sub{font-size:12px;font-weight:650;color:var(--muted);margin-top:3px}
+    .nav{display:flex; align-items:center; gap:12px}
+    .nav-btn{
+      width:42px; height:42px; border-radius:12px; cursor:pointer;
+      display:grid; place-items:center;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--ink);
+      box-shadow:0 10px 30px rgba(15,22,41,.06);
+      transition:.2s ease;
+    }
+    .nav-btn:hover{border-color:rgba(216,25,32,.25); color:var(--red); transform:translateY(-1px)}
+    .counter{
+      min-width:122px;text-align:center;border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      padding:11px 16px;
+      font-size:13px;font-weight:850;color:var(--muted);
+      box-shadow:0 10px 30px rgba(15,22,41,.05);
+    }
+    .progress{
+      position:fixed;bottom:0;left:18px;right:18px;height:4px;background:rgba(15,22,41,.08);z-index:60;border-radius:999px;overflow:hidden
+    }
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .35s ease;border-radius:inherit}
+    .deck{position:relative;z-index:1;height:100vh;display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+    .slide{
+      position:relative;flex:0 0 100vw;width:100vw;height:100vh;
+      display:flex;align-items:center;justify-content:center;
+      padding:68px 0 0;
+      overflow:hidden;
+      background:transparent;
+    }
+    .slide:before,.slide:after{display:none}
+    .panel{
+      position:relative;z-index:2;width:100%;height:100%;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+      padding:clamp(28px,4vw,64px) clamp(22px,6vw,88px) 38px;
+      overflow:hidden;
+      display:flex;flex-direction:column;
+    }
+    .panel:before,.panel:after{display:none}
+    .header{position:relative;z-index:2;margin-bottom:clamp(20px,3vw,38px);max-width:1060px}
+    .tag{
+      display:inline-flex;align-items:center;gap:8px;
+      border:0;
+      background:transparent;
+      color:var(--red);
+      border-radius:0;
+      padding:0;
+      font-size:clamp(12px,1vw,15px);font-weight:750;letter-spacing:.02em;text-transform:none;
+    }
+    h1{margin:clamp(14px,2vw,24px) 0 0;font-size:clamp(40px,6vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:950;color:var(--ink);max-width:1040px}
+    .subtitle{margin:16px 0 0;max-width:820px;font-size:clamp(16px,1.45vw,22px);line-height:1.42;color:#3a4258;font-weight:620}
+    .content{position:relative;z-index:2;flex:1;min-height:0;display:grid;align-content:center}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:center}
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .glass-card{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.92);
+      border-radius:20px;
+      padding:24px;
+      box-shadow:var(--shadow);
+    }
+    .red-card{
+      position:relative;overflow:hidden;
+      border:1px solid rgba(216,25,32,.13);
+      background:#fff;
+      border-radius:20px;
+      padding:30px;
+      box-shadow:var(--shadow);
+      color:var(--text);
+    }
+    .red-card:before,.yellow-card:before,.data-card:before,.glass-card:before{
+      content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--gold),var(--red));
+    }
+    .yellow-card{
+      position:relative;overflow:hidden;
+      background:linear-gradient(180deg,#fff9ec,#fff);
+      color:var(--ink);
+      border:1px solid rgba(255,198,41,.28);
+      border-radius:20px;
+      padding:30px;
+      box-shadow:var(--shadow);
+    }
+    .card-kicker{font-size:13px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin-bottom:18px}
+    .yellow-card .card-kicker{color:var(--red-dark)}
+    .bullet-list{display:grid;gap:14px}
+    .bullet{
+      display:flex;align-items:flex-start;gap:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.94);
+      border-radius:18px;
+      padding:15px 16px;
+      color:#2d3644;
+      font-size:clamp(14px,1.08vw,17px);
+      line-height:1.38;
+      font-weight:720;
+      box-shadow:0 12px 24px rgba(15,22,41,.045);
+    }
+    .check{
+      flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+      background:linear-gradient(135deg,var(--red),#ff4d56);color:#fff;
+      display:grid;place-items:center;font-weight:950;
+      margin-top:0;
+    }
+    .data-card{
+      position:relative;overflow:hidden;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:20px;
+      padding:24px;
+      box-shadow:var(--shadow);
+    }
+    .data-label{font-size:12px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--red)}
+    .data-value{font-size:clamp(28px,3.1vw,44px);font-weight:950;letter-spacing:-.04em;margin-top:10px;color:var(--ink)}
+    .doc-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;height:100%;min-height:0}
+    .doc-placeholder{
+      position:relative;
+      border:2px dashed rgba(216,25,32,.26);
+      background:linear-gradient(180deg,#fff,#fff8e6);
+      border-radius:22px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+      padding:34px;overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+    .doc-placeholder:before{content:"";position:absolute;inset:18px;border:1px solid rgba(15,22,41,.07);border-radius:18px}
+    .doc-icon{font-size:62px;color:var(--red);line-height:1}
+    .doc-title{margin-top:24px;font-size:clamp(30px,3.8vw,50px);font-weight:950;letter-spacing:-.04em;line-height:1.05;color:var(--ink)}
+    .doc-desc{margin-top:16px;max-width:700px;color:#4f5a6a;font-size:17px;line-height:1.52;font-weight:600}
+    .callout{
+      margin-top:24px;border-radius:22px;background:linear-gradient(135deg,var(--gold),#ffe38d);color:#4a1014;
+      padding:22px;text-align:center;font-size:clamp(21px,2.35vw,34px);font-weight:950;line-height:1.2;
+      box-shadow:0 18px 42px rgba(247,181,0,.18);
+    }
+    .comparison{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:center}
+    .big-number{font-size:clamp(54px,6.6vw,84px);font-weight:950;letter-spacing:-.06em;margin-top:18px;color:var(--ink)}
+    .circle-arrow{
+      width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));color:#fff;
+      display:grid;place-items:center;font-size:34px;font-weight:950;box-shadow:0 18px 44px rgba(216,25,32,.18)
+    }
+    .step-number{
+      width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--gold),var(--red));color:#fff;
+      display:grid;place-items:center;font-size:21px;font-weight:950;margin-bottom:20px
+    }
+    .step-title{font-size:clamp(20px,1.95vw,28px);font-weight:950;line-height:1.12;color:var(--ink)}
+    .footer-hint{
+      position:absolute;right:28px;bottom:22px;z-index:4;
+      color:rgba(15,22,41,.42);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase
+    }
+    @media (max-width:900px){
+      .counter{display:none}
+      .topbar-inner{padding:10px 14px}
+      .brand-sub{display:none}
+      .slide{padding-top:62px}
+      .panel{height:calc(100vh - 62px);padding:24px 16px 32px;overflow:auto}
+      .content{align-content:start}
+      .grid-2,.doc-layout,.comparison{grid-template-columns:1fr}
+      .grid-3,.cards{grid-template-columns:1fr}
+      h1{font-size:38px}
+      .subtitle{font-size:16px}
+      .doc-title{font-size:30px}
+    }
+    @media print{
+      html,body{height:auto;overflow:visible;background:#fff}
+      .topbar,.progress{display:none}
+      .deck{display:block;height:auto;transform:none!important}
+      .slide{height:100vh;page-break-after:always}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="homeBtn">
+        <div class="brand-icon">☀</div>
+        <div>
+          <div class="brand-kicker">CITSOLAR</div>
+          <div class="brand-sub">Academia · Interconexión CFE</div>
+        </div>
+      </button>
+      <div class="nav">
+        <button class="nav-btn" id="prevBtn" aria-label="Anterior">←</button>
+        <div class="counter" id="counter">01 / 01</div>
+        <button class="nav-btn" id="nextBtn" aria-label="Siguiente">→</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="deck" id="deck"></main>
+  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+  <script>
+    const slides = [{"type": "cover", "tag": "CURSO AVANZADO", "title": "Caso de estudio real", "subtitle": "Interconexión CFE en Media Tensión GDMTO con UVIE", "kicker": "Academia CITSOLAR", "bullets": ["Proceso CFE → UVIE → CFE", "Sistema FV de 48.40 kWp", "Inversor SMA CORE1 50 kW", "Régimen Net Metering"]}, {"type": "process", "tag": "MAPA DEL PROCESO", "title": "CFE → UVIE → CFE", "subtitle": "El trámite completo no es lineal: tiene etapas técnicas, administrativas y de verificación.", "steps": ["Análisis del recibo CFE", "Expediente inicial CFE", "Expediente técnico FV", "Unidad de Verificación", "Dictamen UVIE", "Regreso a CFE y contratos"]}, {"type": "teaching", "tag": "METODOLOGÍA", "title": "Cómo se usará esta clase", "subtitle": "Cada bloque combina explicación técnica con documento real insertado como evidencia.", "bullets": ["Primero se explica qué revisar y por qué importa.", "Después se inserta el documento oficial real sin modificarlo.", "Las notas y flechas se agregan encima o al costado del documento.", "El alumno aprende el trámite real viendo cada parte del expediente."]}, {"type": "data", "tag": "RECIBO CFE", "title": "Análisis del recibo CFE", "subtitle": "El recibo define la viabilidad inicial del proyecto.", "data": [["Tarifa", "GDMTO"], ["Demanda contratada", "98 kW"], ["Carga conectada", "123 kW"], ["Sistema FV", "48.40 kWp"], ["Inversor", "50 kW AC"], ["Régimen", "Net Metering"]], "notes": ["Validar tarifa, demanda, medidor, hilos, número de servicio, RMU y cuenta.", "La demanda contratada evita rechazos o aumentos de carga innecesarios."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Recibo CFE página 1", "subtitle": "Insertar el recibo oficial como imagen completa y señalar los campos críticos.", "placeholder": "RECIBO CFE · PÁGINA 1", "bullets": ["Tarifa GDMTO", "Demanda contratada", "Carga conectada", "Medidor", "Número de servicio"]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Recibo CFE página 2 / histórico", "subtitle": "Usar el histórico para contextualizar consumo, demanda, factor de potencia y precio medio.", "placeholder": "RECIBO CFE · PÁGINA 2", "bullets": ["Consumo histórico", "Demanda por periodo", "Factor de potencia", "Precio medio", "Contexto operativo del cliente"]}, {"type": "teaching", "tag": "UVIE", "title": "Por qué este caso requiere UVIE", "subtitle": "El proyecto requiere una etapa adicional por media tensión y concentración pública.", "bullets": ["Servicio en tarifa GDMTO, asociado a media tensión.", "Inmueble tipo templo o lugar de concentración pública.", "Tensión de suministro mayor a 1000 V entre conductores.", "El dictamen de verificación debe anticiparse antes de vender o cotizar."], "alert": "Si no se detecta UVIE desde el inicio, puede convertirse en costo oculto y retraso del proyecto."}, {"type": "comparison", "tag": "VALIDACIÓN", "title": "Viabilidad contra demanda contratada", "subtitle": "La capacidad del sistema debe estar alineada con lo contratado ante CFE.", "left": {"label": "Demanda contratada", "value": "98 kW"}, "right": {"label": "Inversor declarado", "value": "50 kW AC"}, "result": "El sistema no excede la demanda contratada. No se requiere aumento de carga para este diseño."}, {"type": "checklist", "tag": "EXPEDIENTE CFE", "title": "Expediente bidireccional CFE", "subtitle": "Documentos base para iniciar el trámite de interconexión.", "items": ["Formato 2 / Anexo 2", "Recibo CFE", "Identificación o representación", "Croquis georreferenciado", "Diagrama unifilar", "Fichas técnicas", "Certificados", "Fotografías", "Carta poder", "UVIE cuando aplique"]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Checklist expediente CFE", "subtitle": "Insertar el checklist oficial y explicar las notas críticas del expediente.", "placeholder": "CHECKLIST EXPEDIENTE BIDIRECCIONAL CFE", "bullets": ["Capacidad bruta = salida del inversor", "Expediente en folder", "Carta poder dirigida a CFE", "Medidor al exterior", "UVIE cuando aplique"]}, {"type": "teaching", "tag": "ANEXO 2", "title": "Formato 2 / Anexo 2 CFE", "subtitle": "Documento que inicia formalmente la solicitud de interconexión.", "bullets": ["Los datos deben coincidir con recibo, memoria técnica, unifilar y documentación legal.", "Incluye datos del solicitante, contacto, modalidad, uso de energía y central eléctrica.", "No se inventa información: todo sale del expediente técnico y administrativo.", "Debe firmar el solicitante o representante legal autorizado."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Anexo 2 del caso", "subtitle": "Insertar el Anexo 2 completo y señalar los campos que se explican en clase.", "placeholder": "ANEXO 2 / FORMATO 2", "bullets": ["Fecha de solicitud", "Razón social", "RPU", "Nivel de tensión", "Capacidad bruta 48.4 kW", "Generación estimada", "80 unidades de 605 W", "Coordenadas"]}, {"type": "data", "tag": "SISTEMA FV", "title": "Datos del sistema fotovoltaico", "subtitle": "Datos técnicos declarados en el expediente del caso.", "data": [["Módulos", "80 JA Solar"], ["Potencia por módulo", "605 W"], ["Potencia DC total", "48.40 kWp"], ["Inversor", "SMA Sunny Tripower CORE1"], ["Potencia AC", "50 kW"], ["Salida", "480 Vca · 60 Hz"]], "notes": ["Explicar diferencia entre potencia DC del arreglo y potencia AC del inversor.", "Para CFE, la capacidad bruta se revisa comúnmente con la salida del inversor."]}, {"type": "teaching", "tag": "RESPONSIVA", "title": "Carta responsiva", "subtitle": "Respaldo profesional del diseño y cumplimiento técnico.", "bullets": ["Identifica empresa y responsable técnico.", "Resume módulos, potencia, inversor y normatividad.", "Declara cumplimiento técnico y NOM-001-SEDE vigente.", "Debe coincidir con memoria, unifilar y lista de materiales."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Carta responsiva", "subtitle": "Insertar la carta completa y resaltar responsable, sistema declarado y normatividad.", "placeholder": "CARTA RESPONSIVA", "bullets": ["Responsable técnico", "80 módulos", "48.40 kWp", "Inversor SMA 50 kW", "NOM-001-SEDE"]}, {"type": "teaching", "tag": "MEMORIA TÉCNICA", "title": "Memoria técnica del proyecto", "subtitle": "Documento clave para justificar diseño, cálculos y protecciones.", "bullets": ["Datos generales y ubicación.", "Generador FV y configuración del arreglo.", "Datos del inversor.", "Cálculos AC/DC.", "Voltaje máximo del string.", "Protecciones y puesta a tierra."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Memoria técnica · Datos generales", "subtitle": "Insertar página inicial y explicar cálculo de potencia total.", "placeholder": "MEMORIA TÉCNICA · PÁGINA 1", "bullets": ["80 módulos x 605 W = 48.40 kWp", "10 strings de 8 módulos", "Datos del proyecto", "Ubicación y sistema"]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Memoria técnica · Cálculos AC/DC", "subtitle": "Usar esta página para explicar cálculo de corrientes y selección de protecciones.", "placeholder": "MEMORIA TÉCNICA · CÁLCULOS", "bullets": ["Corriente nominal del inversor", "Corriente de diseño al 125%", "Corriente por string", "Voltaje máximo corregido"]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Memoria técnica · Protecciones y tierra", "subtitle": "Mostrar la justificación de interruptores, conductores y puesta a tierra.", "placeholder": "MEMORIA TÉCNICA · PROTECCIONES", "bullets": ["Protección DC 30 A", "Interruptor AC 80 A", "Conductores AC", "Tierra física del equipo"]}, {"type": "teaching", "tag": "UNIFILAR", "title": "Diagrama unifilar", "subtitle": "Documento que conecta recibo, sistema, protecciones y punto de interconexión.", "bullets": ["Datos del servicio y cliente.", "Paneles, strings e inversor.", "Protecciones, transformador y medidor.", "Coherencia con memoria técnica y recibo."], "alert": "Un unifilar que no coincide con la instalación física puede generar observaciones o rechazo."}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Diagrama unifilar del caso", "subtitle": "Insertar el unifilar completo y explicar el flujo eléctrico del sistema.", "placeholder": "DIAGRAMA UNIFILAR", "bullets": ["Línea CFE 13.2 kV", "Transformador aéreo", "Inversor SMA 50 kW", "Strings y módulos", "Medidor bidireccional", "Protecciones"]}, {"type": "teaching", "tag": "ARREGLO FV", "title": "Cuadro de generadores FV", "subtitle": "Comprobación rápida de paneles, strings y potencia total.", "bullets": ["10 strings en total.", "8 módulos por string.", "605 W por módulo.", "Potencia aproximada por string: 4.84 kWp.", "Total: 48.40 kWp."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Cuadro de generadores FV", "subtitle": "Insertar cuadro real y revisar que coincida con memoria y unifilar.", "placeholder": "CUADRO DE GENERADORES FV", "bullets": ["Strings", "Módulos por string", "Potencia por panel", "Potencia total"]}, {"type": "teaching", "tag": "INSTALACIÓN", "title": "Descripción de instalación y materiales", "subtitle": "Explicación técnica de la obra y componentes principales.", "bullets": ["Servicio en media tensión con subestación aérea.", "Secundario trifásico a 480 V.", "Sistema instalado en inmueble religioso.", "Interconexión al power block del tablero principal.", "Lista de materiales para contraste físico."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Descripción y lista de materiales", "subtitle": "Insertar documentos reales y explicar cómo los revisa la UVIE.", "placeholder": "DESCRIPCIÓN + LISTA DE MATERIALES", "bullets": ["Módulos", "Inversor", "Estructura", "Conductores", "Canalización", "Protecciones", "Tierra"]}, {"type": "teaching", "tag": "EVIDENCIA", "title": "Croquis, georreferencia y fotografías", "subtitle": "Evidencia visual para ubicar el sitio y comprobar instalación física.", "bullets": ["Croquis con dirección y coordenadas.", "Fotos de paneles e inversor.", "Fotos de canalizaciones y protecciones.", "Transformador y medidor cuando aplique.", "Medición de tierra cuando aplique."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Croquis y fotografías", "subtitle": "Insertar croquis, fotos de paneles y foto de inversor.", "placeholder": "CROQUIS Y FOTOGRAFÍAS", "bullets": ["Ubicación", "Coordenadas", "Paneles instalados", "Inversor instalado", "Evidencia de instalación"]}, {"type": "teaching", "tag": "PANEL FV", "title": "Ficha y certificado del panel", "subtitle": "La ficha sirve para diseño; el certificado respalda cumplimiento del producto.", "bullets": ["Marca y modelo.", "Potencia nominal.", "Voc e Isc.", "Dimensiones y condiciones de operación.", "Normas IEC aplicables."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Ficha y certificado JA Solar", "subtitle": "Insertar ficha técnica y certificado del módulo.", "placeholder": "FICHA + CERTIFICADO DEL PANEL", "bullets": ["605 W", "Parámetros eléctricos", "Certificación", "Normas aplicables"]}, {"type": "teaching", "tag": "INVERSOR", "title": "Ficha y certificado del inversor", "subtitle": "El inversor es uno de los documentos más críticos para CFE.", "bullets": ["Modelo SMA STP 50-US-41.", "Potencia nominal AC 50,000 W.", "Tensión 480 V / 277 V WYE.", "Corriente máxima de salida 64 A.", "UL 1741, IEEE 1547, UL 62109 y UL 1699B."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Ficha SMA CORE1 + certificado UL", "subtitle": "Insertar ficha y certificado del inversor para explicar validez técnica.", "placeholder": "FICHA + CERTIFICADO DEL INVERSOR", "bullets": ["Modelo", "Potencia", "Tensión", "Corriente", "UL 1741", "IEEE 1547"]}, {"type": "teaching", "tag": "LEGAL", "title": "Documentación fiscal, carta poder e identificación", "subtitle": "Validación administrativa de personalidad, titularidad y representación.", "bullets": ["Constancia de situación fiscal.", "Razón social, RFC y régimen.", "Carta poder dirigida a CFE.", "Identificación vigente.", "Coherencia entre recibo, contratos y documentación legal."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Documentación legal", "subtitle": "Insertar constancia, carta poder e identificación solo en clase privada autorizada.", "placeholder": "DOCUMENTACIÓN LEGAL", "bullets": ["Razón social", "RFC", "Representante", "Carta poder", "Firmas", "Identificación"]}, {"type": "teaching", "tag": "UVIE", "title": "Expediente para UVIE", "subtitle": "La UVIE usa su propia estructura documental.", "bullets": ["Carpeta 1: Datos.", "Carpeta 2: Fotos.", "Carpeta 3: Ingeniería.", "Para carga instalada igual o mayor a 100 kW pueden requerirse planos de planta y elevación."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Requerimientos UVIE", "subtitle": "Insertar páginas de requerimientos y explicar carpetas Datos, Fotos e Ingeniería.", "placeholder": "REQUERIMIENTOS UVIE", "bullets": ["Datos", "Fotos", "Ingeniería", "Planos", "Memoria técnica"]}, {"type": "teaching", "tag": "UVIE", "title": "Solicitud de inspección UVIE", "subtitle": "Documento que formaliza la revisión documental y visita de campo.", "bullets": ["Datos del solicitante.", "RFC y domicilio de obra.", "Persona que firma con la unidad.", "Persona que atiende visita.", "Alcance de inspección."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Solicitud UVIE", "subtitle": "Insertar solicitud real y señalar los campos principales.", "placeholder": "SOLICITUD DE INSPECCIÓN UVIE", "bullets": ["Solicitante", "RFC", "Domicilio", "Persona que atiende", "Alcance"]}, {"type": "teaching", "tag": "CAMPO", "title": "Qué revisa la UVIE en campo", "subtitle": "Validación física de que la instalación coincida con el expediente.", "bullets": ["Transformador y placa.", "Medidor.", "Protecciones AC y DC.", "Instalación FV contra memoria y unifilar.", "Cumplimiento NOM-001-SEDE.", "Evidencia para dictamen."]}, {"type": "teaching", "tag": "DICTAMEN", "title": "Dictamen de verificación", "subtitle": "Documento que confirma cumplimiento y permite continuar el proceso ante CFE.", "bullets": ["Aplica por media tensión y lugar de concentración pública.", "Confirma cumplimiento de instalación eléctrica.", "Puede ser requerido para continuar o cerrar el proceso.", "Etapa crítica del trámite."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Dictamen UVIE", "subtitle": "Insertar páginas del dictamen y explicar los campos normativos.", "placeholder": "DICTAMEN UVIE", "bullets": ["Tensión mayor a 1000 V", "Lugar de concentración pública", "Actividad", "NOM-001-SEDE", "Servicio CFE"]}, {"type": "teaching", "tag": "REGRESO A CFE", "title": "Regreso al trámite de CFE", "subtitle": "Después del dictamen, se retoma el cierre con CFE.", "bullets": ["Se entrega documentación solicitada por oficina local.", "Se revisan contratos y expediente.", "Se da seguimiento al medidor.", "El orden puede cambiar por región.", "La experiencia local evita retrasos."]}, {"type": "teaching", "tag": "CONTRATO", "title": "Contrato de interconexión", "subtitle": "Define la interconexión física a las redes generales de distribución.", "bullets": ["Contrato con CFE como La Distribuidora.", "Capacidad menor a 0.5 MW.", "Datos de servicio, tarifa, medidor, demanda y sistema.", "Clasificación MT1.", "Régimen Net Metering.", "Debe coincidir con todo el expediente."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Contrato de interconexión", "subtitle": "Insertar sección de datos y cláusulas principales.", "placeholder": "CONTRATO DE INTERCONEXIÓN", "bullets": ["Capacidad 48.4 kW", "GDMTO", "Demanda 98 kW", "MT1", "Net Metering", "Obligaciones"]}, {"type": "teaching", "tag": "CONTRATO", "title": "Contrato de contraprestación", "subtitle": "Define cómo se compensa la energía entregada a la red.", "bullets": ["En este caso se usa Net Metering.", "Debe alinearse con el contrato de interconexión.", "Confirma generador exento y capacidad.", "Puede pedirse al inicio o al final según oficina CFE."]}, {"type": "document", "tag": "DOCUMENTO REAL", "title": "Contrato de contraprestación", "subtitle": "Insertar contrato real y señalar régimen, capacidad y firmas.", "placeholder": "CONTRATO DE CONTRAPRESTACIÓN", "bullets": ["Generador exento", "48.4 kW", "Net Metering", "RPU/RMU", "Fecha", "Firmas"]}, {"type": "teaching", "tag": "MEDIDOR", "title": "Medidor bidireccional y cierre", "subtitle": "El cierre exige documentos, contratos, dictamen y medición alineados.", "bullets": ["CFE programa o valida el cambio de medidor.", "El medidor registra consumo y energía entregada.", "El contrato de contraprestación permite compensación.", "El sistema no debe inyectar sin medición adecuada."]}, {"type": "checklist", "tag": "CIERRE", "title": "Checklist final operativo", "subtitle": "Resumen accionable para replicar el proceso en futuros trámites.", "items": ["Recibo validado", "Demanda validada", "Expediente CFE integrado", "Anexo 2 listo", "Memoria y unifilar listos", "Expediente UVIE armado", "Solicitud UVIE ingresada", "Dictamen obtenido", "Contrato de interconexión revisado", "Contrato de contraprestación revisado", "Medidor y cierre en seguimiento"]}, {"type": "closing", "tag": "LECCIONES", "title": "Lecciones aprendidas", "subtitle": "El valor del gestor profesional está en anticipar requisitos, costos y tiempos.", "bullets": ["En GDMTO se debe prever UVIE.", "En lugares de concentración pública el proceso tiene más etapas.", "La capacidad bruta para CFE se toma de salida del inversor.", "El expediente técnico debe coincidir con la instalación física.", "La operación por región puede cambiar el orden de documentos."]}];
+
+    const deck = document.getElementById('deck');
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progressFill');
+    let current = getInitialSlide();
+
+    function esc(s){
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+
+    function getInitialSlide(){
+      const params = new URLSearchParams(window.location.search);
+      const slideParam = Number(params.get('slide'));
+      if(slideParam && slideParam >= 1 && slideParam <= slides.length) return slideParam - 1;
+      return 0;
+    }
+
+    function setUrl(index){
+      const url = new URL(window.location.href);
+      url.searchParams.set('slide', String(index + 1));
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    function tagHTML(tag){
+      return `<div class="tag">${esc(tag)}</div>`;
+    }
+
+    function headerHTML(slide){
+      return `<div class="header">${tagHTML(slide.tag)}<h1>${esc(slide.title)}</h1>${slide.subtitle ? `<p class="subtitle">${esc(slide.subtitle)}</p>` : ''}</div>`;
+    }
+
+    function bulletsHTML(items){
+      return `<div class="bullet-list">${items.map(item => `<div class="bullet"><span class="check">✓</span><span>${esc(item)}</span></div>`).join('')}</div>`;
+    }
+
+    function docHTML(slide){
+      return `
+        <div class="doc-layout">
+          <div class="doc-placeholder">
+            <div class="doc-icon">▣</div>
+            <div class="doc-title">${esc(slide.placeholder)}</div>
+            <div class="doc-desc">Espacio para insertar el PDF, captura o imagen del documento oficial. El archivo real se mantiene intacto; las notas se agregan encima o al costado.</div>
+          </div>
+          <div class="red-card">
+            <div class="card-kicker">Qué señalar</div>
+            <div class="bullet-list">
+              ${slide.bullets.map(b => `<div class="bullet"><span class="check">›</span><span>${esc(b)}</span></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlide(slide, index){
+      let body = '';
+      if(slide.type === 'cover'){
+        body = `
+          <div class="grid-2">
+            <div class="red-card">
+              <div class="card-kicker">Contenido de la clase</div>
+              ${bulletsHTML(slide.bullets)}
+            </div>
+            <div class="yellow-card">
+              <div style="font-size:64px;line-height:1">☀</div>
+              <p style="margin:40px 0 0;font-size:42px;line-height:1.08;font-weight:950;letter-spacing:-.04em">Una presentación diseñada para enseñar el expediente real, paso por paso.</p>
+            </div>
+          </div>
+        `;
+      } else if(slide.type === 'process'){
+        body = `<div class="grid-3">${slide.steps.map((s,i)=>`<div class="glass-card"><div class="step-number">${i+1}</div><div class="step-title">${esc(s)}</div></div>`).join('')}</div>`;
+      } else if(slide.type === 'document'){
+        body = docHTML(slide);
+      } else if(slide.type === 'data'){
+        body = `
+          <div class="grid-2">
+            <div class="cards">
+              ${slide.data.map(([label,value]) => `<div class="data-card"><div class="data-label">${esc(label)}</div><div class="data-value">${esc(value)}</div></div>`).join('')}
+            </div>
+            <div class="red-card">
+              <div class="card-kicker">Notas de instructor</div>
+              ${bulletsHTML(slide.notes)}
+            </div>
+          </div>
+        `;
+      } else if(slide.type === 'comparison'){
+        body = `
+          <div>
+            <div class="comparison">
+              <div class="red-card"><div class="card-kicker">${esc(slide.left.label)}</div><div class="big-number">${esc(slide.left.value)}</div></div>
+              <div class="circle-arrow">→</div>
+              <div class="glass-card"><div class="card-kicker">${esc(slide.right.label)}</div><div class="big-number">${esc(slide.right.value)}</div></div>
+            </div>
+            <div class="callout">${esc(slide.result)}</div>
+          </div>
+        `;
+      } else if(slide.type === 'checklist'){
+        body = `<div class="grid-3">${slide.items.map(item => `<div class="bullet"><span class="check">✓</span><span>${esc(item)}</span></div>`).join('')}</div>`;
+      } else {
+        body = `
+          <div class="grid-2">
+            ${bulletsHTML(slide.bullets)}
+            <div class="red-card">
+              <div style="font-size:42px;color:var(--red)">ⓘ</div>
+              <p style="margin:22px 0 0;font-size:32px;font-weight:950;line-height:1.05">Punto de clase</p>
+              <p style="margin:16px 0 0;font-size:20px;line-height:1.55;color:#4f5a6a;font-weight:600">Explica este tema con el documento real a la vista y conecta el campo técnico con el trámite administrativo.</p>
+              ${slide.alert ? `<div class="callout" style="font-size:22px;text-align:left;margin-top:24px">${esc(slide.alert)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="slide">
+          <div class="panel">
+            ${headerHTML(slide)}
+            <div class="content">${body}</div>
+            <div class="footer-hint">Usa ← / → para navegar</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function render(){
+      deck.innerHTML = slides.map(renderSlide).join('');
+      update();
+    }
+
+    function update(){
+      current = Math.max(0, Math.min(slides.length - 1, current));
+      deck.style.transform = `translateX(-${current * 100}vw)`;
+      counter.textContent = `${String(current + 1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      setUrl(current);
+      requestAnimationFrame(() => {
+        const activePanel = document.querySelectorAll('.panel')[current];
+        if(activePanel) activePanel.scrollTop = 0;
+      });
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => { current--; update(); });
+    document.getElementById('nextBtn').addEventListener('click', () => { current++; update(); });
+    document.getElementById('homeBtn').addEventListener('click', () => { current = 0; update(); });
+
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ current++; update(); }
+      if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ current--; update(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>
